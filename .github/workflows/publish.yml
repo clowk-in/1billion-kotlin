@@ -1,10 +1,8 @@
 name: publish
 
-# The library in.clowk:onebillion-push of a release, on Maven Central. There are no tests here: CI calls this
-# workflow only after its tests passed on the release commit.
-#
-# Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a user token of central.sonatype.com), SIGNING_KEY (the
-# private GPG key, in ASCII) and SIGNING_KEY_PASSWORD.
+# The library in.clowk:onebillion-push of a release, in the branch gh-pages. GitHub Pages serves it as a Maven
+# repository: https://clowk-in.github.io/1billion-kotlin. The branch keeps all the versions. There are no tests here: CI
+# calls this workflow only after its tests passed on the release commit. It needs no secret.
 
 on:
   workflow_call:
@@ -25,23 +23,28 @@ env:
   TAG: ${{ inputs.tag }}
 
 permissions:
-  contents: read
+  contents: write
 
-# One release at a time, never cancelled halfway (a version can be published only once).
+# One release at a time, never cancelled halfway.
 concurrency:
   group: publish
   cancel-in-progress: false
 
 jobs:
-  maven:
-    name: Maven Central (in.clowk:onebillion-push)
+  pages:
+    name: GitHub Pages (in.clowk:onebillion-push)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
+
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
 
       - uses: actions/setup-java@v4
         with:
@@ -51,18 +54,20 @@ jobs:
       - name: Check the version matches the tag
         run: grep -qx "VERSION_NAME=${TAG#v}" gradle.properties
 
-      # A version that is already there is skipped, so a re-run finishes a release that stopped halfway.
+      # A version never changes after it is out: a re-run skips it.
       - name: Publish
-        env:
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          if curl -sf -o /dev/null "https://repo.maven.apache.org/maven2/in/clowk/onebillion-push/${TAG#v}/onebillion-push-${TAG#v}.pom"; then
-            echo "onebillion-push ${TAG#v} is already on Maven Central: skipped"
+          if [ -d "pages/in/clowk/onebillion-push/${TAG#v}" ]; then
+            echo "onebillion-push ${TAG#v} is already there: skipped"
 
             exit 0
           fi
 
-          ./gradlew :push:publishToMavenCentral --no-configuration-cache
+          ./gradlew :push:publishReleasePublicationToPagesRepository -Ppages="$PWD/pages"
+
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: ${TAG#v}"
+          git push

@@ -50,7 +50,7 @@ make emulator    # half a minute, with an emulator open (CONTRIBUTING.md, "Set u
 - `make tag patch|minor|major` (`scripts/release.sh`) bumps the version in `gradle.properties`, closes the `Unreleased` section of `CHANGELOG.md`, commits `release: X.Y.Z`, tags `vX.Y.Z` and
   asks before the push. `YES=1` pushes without asking. `make tag X.Y.Z` sets an exact version (higher than the latest tag), when needed. `make -n tag minor` is a dry run.
 - A commit `tag(patch|minor|major): ...` on `main` does the same through `tag.yml`, after CI passes.
-- CI tests the release commit, then `release.yml` makes the GitHub release and `publish.yml` publishes to Maven Central.
+- CI tests the release commit, then `release.yml` makes the GitHub release and `publish.yml` publishes to the branch `gh-pages`, a Maven repository that GitHub Pages serves. Never change a version that is there.
 - After a release, change the version of this library in `android/build.gradle.kts` of `1billion-tauri`.
 - Never push a `v*` tag by hand: the version in the code must match it.
 

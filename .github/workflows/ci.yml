@@ -2,7 +2,7 @@ name: CI
 
 # The unit tests and the build of the example, on each pull request and each push to main. When they pass on a
 # release commit (the commit "release: X.Y.Z" that make tag pushes with its tag vX.Y.Z), the last jobs make the
-# GitHub release (release.yml) and publish to Maven Central (publish.yml). The emulator is not here: it is slow,
+# GitHub release (release.yml) and publish to GitHub Pages (publish.yml). The emulator is not here: it is slow,
 # and make emulator does it on a computer.
 
 on:
@@ -81,5 +81,4 @@ jobs:
     with:
       tag: ${{ needs.tag.outputs.tag }}
     permissions:
-      contents: read
-    secrets: inherit
+      contents: write

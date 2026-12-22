@@ -59,7 +59,7 @@ The maintainers release from `main`:
   passes on `main`, `tag.yml` runs the same script.
 
 When CI passes on the release commit, `release.yml` makes the GitHub release with the notes of
-`CHANGELOG.md`, and `publish.yml` publishes to Maven Central.
+`CHANGELOG.md`, and `publish.yml` publishes to GitHub Pages.
 
 ## License
 

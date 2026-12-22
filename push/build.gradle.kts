@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     id("com.android.library")
-    id("com.vanniktech.maven.publish")
+    id("maven-publish")
 }
 
 android {
@@ -20,6 +20,12 @@ android {
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 }
 
 // Kotlin 2.0, so that an app with an older Kotlin, as many Tauri apps have, can read this library.
@@ -45,35 +51,33 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
-mavenPublishing {
-    coordinates("in.clowk", "onebillion-push", providers.gradleProperty("VERSION_NAME").get())
-    publishToMavenCentral(automaticRelease = true)
-
-    // A local publish (publishToMavenLocal) needs no key.
-    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
-
-    pom {
-        name = "1billion push"
-        description = "Push notifications on Android with 1billion: permission, device token, pushes and taps"
-        url = "https://github.com/clowk-in/1billion-kotlin"
-
-        licenses {
-            license {
-                name = "MIT"
-                url = "https://github.com/clowk-in/1billion-kotlin/blob/main/LICENSE"
-            }
+publishing {
+    // The branch gh-pages, which GitHub Pages serves: publish.yml gives its folder.
+    repositories {
+        maven {
+            name = "Pages"
+            url = uri(providers.gradleProperty("pages").getOrElse(layout.buildDirectory.dir("pages").get().asFile.path))
         }
+    }
 
-        developers {
-            developer {
-                name = "Clowk"
-                url = "https://github.com/clowk-in"
-            }
-        }
+    publications.register<MavenPublication>("release") {
+        groupId = "in.clowk"
+        artifactId = "onebillion-push"
+        version = providers.gradleProperty("VERSION_NAME").get()
 
-        scm {
+        afterEvaluate { from(components["release"]) }
+
+        pom {
+            name = "1billion push"
+            description = "Push notifications on Android with 1billion: permission, device token, pushes and taps"
             url = "https://github.com/clowk-in/1billion-kotlin"
-            connection = "scm:git:https://github.com/clowk-in/1billion-kotlin.git"
+
+            licenses {
+                license {
+                    name = "MIT"
+                    url = "https://github.com/clowk-in/1billion-kotlin/blob/main/LICENSE"
+                }
+            }
         }
     }
 }

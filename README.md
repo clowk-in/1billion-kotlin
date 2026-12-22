@@ -33,6 +33,18 @@ Android 7 (API 24) or newer, with Google Play services. For a Tauri app, use
 
 ## Install
 
+The library is in the GitHub Pages of this repo, so an app needs no account and no token. Add it in `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://clowk-in.github.io/1billion-kotlin") { content { includeGroup("in.clowk") } }
+    }
+}
+```
+
 In `build.gradle.kts` of your app:
 
 ```kotlin
