@@ -1,0 +1,131 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "in.clowk",
+    "module": "onebillion-push",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.0.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "onebillion-push-0.1.0.aar",
+          "url": "onebillion-push-0.1.0.aar",
+          "size": 34744,
+          "sha512": "11b8fb8fa5ecff9e56c6ba92873f1f53612951b2e280868e4c92ea02c4f388812a6e06a06ef9e3c4fae11a81f70f22a34101fe02119411f8aab6f4ff4ed53869",
+          "sha256": "e4eb54ba879513c0f853b0583b48c17dfd5a88eaf85fb5d66c2a22af264b64a3",
+          "sha1": "06a484bfd3adf8dab0cb40c5e48c0fc5d1312d28",
+          "md5": "564d0d84205cf971b765200515d055d4"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.activity",
+          "module": "activity",
+          "version": {
+            "requires": "1.10.1"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.startup",
+          "module": "startup-runtime",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "com.google.firebase",
+          "module": "firebase-messaging",
+          "version": {
+            "requires": "25.1.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-play-services",
+          "version": {
+            "requires": "1.8.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.0.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "onebillion-push-0.1.0.aar",
+          "url": "onebillion-push-0.1.0.aar",
+          "size": 34744,
+          "sha512": "11b8fb8fa5ecff9e56c6ba92873f1f53612951b2e280868e4c92ea02c4f388812a6e06a06ef9e3c4fae11a81f70f22a34101fe02119411f8aab6f4ff4ed53869",
+          "sha256": "e4eb54ba879513c0f853b0583b48c17dfd5a88eaf85fb5d66c2a22af264b64a3",
+          "sha1": "06a484bfd3adf8dab0cb40c5e48c0fc5d1312d28",
+          "md5": "564d0d84205cf971b765200515d055d4"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "onebillion-push-0.1.0-sources.jar",
+          "url": "onebillion-push-0.1.0-sources.jar",
+          "size": 5914,
+          "sha512": "9fc575db25a9309feabd702aabf36c9ffc90e2338da13c6196833dae9343ee4d4aee8bc80399d520770e81141651a51c73fd2b7801f08ccc8d1d4be20c13a6ac",
+          "sha256": "2c75d351e30d2a85b949f68efec43fc5e9fffc8e65bf27bcc93b0b102c2d8cf7",
+          "sha1": "7212e03569f0257af517f2a0775ab3431fd10484",
+          "md5": "f0a4580a75a29393f301fe128125ac3b"
+        }
+      ]
+    }
+  ]
+}
