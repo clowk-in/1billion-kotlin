@@ -1,0 +1,68 @@
+name: publish
+
+# The library in.clowk:onebillion-push of a release, on Maven Central. There are no tests here: CI calls this
+# workflow only after its tests passed on the release commit.
+#
+# Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a user token of central.sonatype.com), SIGNING_KEY (the
+# private GPG key, in ASCII) and SIGNING_KEY_PASSWORD.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+  # Run by hand: the tag must exist.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag (vX.Y.Z)
+        type: string
+        required: true
+
+env:
+  TAG: ${{ inputs.tag }}
+
+permissions:
+  contents: read
+
+# One release at a time, never cancelled halfway (a version can be published only once).
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  maven:
+    name: Maven Central (in.clowk:onebillion-push)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - name: Check the version matches the tag
+        run: grep -qx "VERSION_NAME=${TAG#v}" gradle.properties
+
+      # A version that is already there is skipped, so a re-run finishes a release that stopped halfway.
+      - name: Publish
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if curl -sf -o /dev/null "https://repo.maven.apache.org/maven2/in/clowk/onebillion-push/${TAG#v}/onebillion-push-${TAG#v}.pom"; then
+            echo "onebillion-push ${TAG#v} is already on Maven Central: skipped"
+
+            exit 0
+          fi
+
+          ./gradlew :push:publishToMavenCentral --no-configuration-cache
